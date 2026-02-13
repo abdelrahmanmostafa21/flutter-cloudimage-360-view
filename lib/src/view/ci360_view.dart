@@ -15,12 +15,12 @@ class Ci360View extends StatefulWidget {
     this.loadingIndicator,
     Ci360Controller? controller,
     Key? key,
-  })  : _controller = controller ?? Ci360ControllerImpl(),
-        assert(
-          xImageModel != null || yImageModel != null,
-          'No Provided Image Models For Any Axis [X|Y]',
-        ),
-        super(key: key);
+  }) : _controller = controller ?? Ci360ControllerImpl(),
+       assert(
+         xImageModel != null || yImageModel != null,
+         'No Provided Image Models For Any Axis [X|Y]',
+       ),
+       super(key: key);
 
   final Ci360ImageModel? xImageModel;
   final Ci360ImageModel? yImageModel;
@@ -46,16 +46,17 @@ class _Ci360ViewState extends State<Ci360View> {
   void initState() {
     super.initState();
     //Init Ci360ImageView State
-    state = Ci360State(
-      true,
-      widget.options,
-      clearTimer,
-      resumeTimer,
-      changeMode,
-      rotateImage,
-    )
-      ..xImageModel = widget.xImageModel
-      ..yImageModel = widget.yImageModel;
+    state =
+        Ci360State(
+            true,
+            widget.options,
+            clearTimer,
+            resumeTimer,
+            changeMode,
+            rotateImage,
+          )
+          ..xImageModel = widget.xImageModel
+          ..yImageModel = widget.yImageModel;
 
     //Set Controller State
     widget._controller.state = state;
@@ -139,7 +140,8 @@ class _Ci360ViewState extends State<Ci360View> {
       child: Builder(
         builder: (context) {
           if (state.loading) {
-            return widget.loadingIndicator ?? const Center(child: CircularProgressIndicator());
+            return widget.loadingIndicator ??
+                const Center(child: CircularProgressIndicator());
           }
 
           final provider = state.currentImageProvider;
@@ -153,7 +155,8 @@ class _Ci360ViewState extends State<Ci360View> {
               if (progress == null) {
                 return child;
               }
-              return widget.loadingIndicator ?? const Center(child: CircularProgressIndicator());
+              return widget.loadingIndicator ??
+                  const Center(child: CircularProgressIndicator());
             },
             image: provider!,
             gaplessPlayback: true,
@@ -307,7 +310,8 @@ class _Ci360ViewState extends State<Ci360View> {
           if (length <= 0) {
             return;
           }
-          if (state.options.rotationDirection == CIRotationDirection.clockwise) {
+          if (state.options.rotationDirection ==
+              CIRotationDirection.clockwise) {
             // Logic to bring the frame to initial position on cycle complete in positive direction
             if (index < length) {
               state.currentXIndex++;
@@ -330,7 +334,8 @@ class _Ci360ViewState extends State<Ci360View> {
           if (length <= 0 == true) {
             return;
           }
-          if (state.options.rotationDirection == CIRotationDirection.clockwise) {
+          if (state.options.rotationDirection ==
+              CIRotationDirection.clockwise) {
             // Logic to bring the frame to initial position on cycle complete in positive direction
             if (index < length) {
               state.currentYIndex++;
@@ -381,48 +386,45 @@ class _Ci360ViewState extends State<Ci360View> {
       return null;
     }
     // Frame change duration logic
-    return Timer.periodic(
-      state.options.frameChangeDuration,
-      (_) {
-        if (mounted) {
-          final route = ModalRoute.of(context);
-          if (route?.isCurrent == false) {
-            return;
-          }
+    return Timer.periodic(state.options.frameChangeDuration, (_) {
+      if (mounted) {
+        final route = ModalRoute.of(context);
+        if (route?.isCurrent == false) {
+          return;
         }
+      }
 
-        final previousReason = state.currentMode;
-        changeMode(CIImageChangedReason.timer);
-        changeMode(previousReason);
-        autoRotateImage(state.indexForAxis, state.currentAxis);
-      },
-    );
+      final previousReason = state.currentMode;
+      changeMode(CIImageChangedReason.timer);
+      changeMode(previousReason);
+      autoRotateImage(state.indexForAxis, state.currentAxis);
+    });
   }
 
   //********************************** Helpers ***************************************************** */
 
   void precacheImages(BuildContext context) {
     Future.wait([
-      if (state.xImageModel != null && state.xImageModel!.imageProviders.isNotEmpty)
+      if (state.xImageModel != null &&
+          state.xImageModel!.imageProviders.isNotEmpty)
         for (var i = 0; i < state.xImageModel!.imageProviders.length; i++)
           precacheImage(state.xImageModel!.imageProviders[i], context),
-      if (state.yImageModel != null && state.yImageModel!.imageProviders.isNotEmpty)
+      if (state.yImageModel != null &&
+          state.yImageModel!.imageProviders.isNotEmpty)
         for (var i = 0; i < state.yImageModel!.imageProviders.length; i++)
           precacheImage(state.yImageModel!.imageProviders[i], context),
     ]).then((_) => toggleLoading());
   }
 
-  void toggleLoading() => safeSetState(
-        () {
-          state.loading = !state.loading;
-        },
-      );
+  void toggleLoading() => safeSetState(() {
+    state.loading = !state.loading;
+  });
 
   ///Change Mode Reason [CIImageChangedReason]
   void changeMode(CIImageChangedReason _mode) {
-    if (kDebugMode) {
-      print('CIImageChangedReason chane to mode $_mode');
-    }
+    // if (kDebugMode) {
+    //   print('CIImageChangedReason chane to mode $_mode');
+    // }
     state.currentMode = _mode;
   }
 }
